@@ -26,6 +26,7 @@ export const LEAGUES: LeagueConfig[] = [
   { slug: "turkcell-super-league", name: "Süper Lig", leagueId: "10000204", flag: "🇹🇷" },
   { slug: "brazil-serie-a", name: "Brazil Serie A", leagueId: "10001637", flag: "🇧🇷" },
   { slug: "portugal-primeira-liga", name: "Primeira Liga", leagueId: "10000161", flag: "🇵🇹" },
+  { slug: "netherlands-eredivisie", name: "Eredivisie", leagueId: "10000060", flag: "🇳🇱" },
   { slug: "uefa-champions-league", name: "Şampiyonlar Ligi", leagueId: "10000315", flag: "🏆", favExcluded: true },
   { slug: "uefa-europa-league", name: "Avrupa Ligi", leagueId: "10000314", flag: "🥈", favExcluded: true },
   { slug: "uefa-conference-league", name: "Konferans Ligi", leagueId: "10018549", flag: "🥉", favExcluded: true },
