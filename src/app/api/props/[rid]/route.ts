@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { fetchPlayerProps } from "@/lib/scraper";
-import { parsePlayerProps } from "@/lib/parser";
+import { LEAGUES } from "@/lib/config";
+import { fetchLeagueMatches, fetchPlayerProps } from "@/lib/scraper";
+import { parseMatches, parsePlayerProps } from "@/lib/parser";
 import { filterAndEnrich } from "@/lib/filter";
 import { isRateLimited, getClientIp } from "@/lib/rate-limit";
 
@@ -16,9 +17,21 @@ export async function GET(
   const { rid } = await params;
   const url = new URL(req.url);
   const matchName = url.searchParams.get("name") || "";
+  const leagueSlug = url.searchParams.get("league") || "";
+  const league = LEAGUES.find(l => l.slug === leagueSlug);
+  if (!league) {
+    return NextResponse.json({ error: "League not found" }, { status: 404 });
+  }
 
   try {
-    const html = await fetchPlayerProps(rid);
+    // Maç adresi istemciden alınmaz, lig sayfasından çözülür
+    const leagueHtml = await fetchLeagueMatches(league.slug, league.leagueId);
+    const match = parseMatches(leagueHtml, league.name).find(m => m.rid === rid);
+    if (!match) {
+      return NextResponse.json({ error: "Match not found" }, { status: 404 });
+    }
+
+    const html = await fetchPlayerProps(rid, match.url);
     const rawProps = parsePlayerProps(html);
     const result = filterAndEnrich(rawProps, matchName);
     return NextResponse.json(result);

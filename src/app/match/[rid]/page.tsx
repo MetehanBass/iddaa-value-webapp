@@ -24,12 +24,15 @@ export default function MatchPage() {
   const loadData = useCallback(() => {
     setLoading(true);
     setError(false);
-    fetch(`/api/props/${rid}?name=${encodeURIComponent(matchName)}`)
-      .then(r => r.json())
+    fetch(`/api/props/${rid}?name=${encodeURIComponent(matchName)}&league=${encodeURIComponent(leagueSlug)}`)
+      .then(r => {
+        if (!r.ok) throw new Error(`Request failed: ${r.status}`);
+        return r.json();
+      })
       .then(data => setResult(data))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, [rid, matchName]);
+  }, [rid, matchName, leagueSlug]);
 
   useEffect(() => { loadData(); }, [loadData]);
 

@@ -29,14 +29,22 @@ export async function fetchLeagueMatches(slug: string, leagueId: string): Promis
   return text;
 }
 
-export async function fetchPlayerProps(rid: string): Promise<string> {
+export async function fetchPlayerProps(rid: string, matchUrl: string): Promise<string> {
   const cacheKey = `props:${rid}`;
   const cached = getCached(cacheKey, PROPS_TTL);
   if (cached) return cached;
 
+  // Site, oyuncu verisini yalnızca aynı çerez oturumunda maç sayfası açıldıysa veriyor
+  const page = await fetch(`${BETMONITOR_BASE}${matchUrl}`, { headers: HEADERS });
+  if (!page.ok) throw new Error(`Failed to fetch match page for ${rid}: ${page.status}`);
+  // Çerez istek başına tutulur; eşzamanlı isteklerin oturumları karışmamalı
+  const cookie = page.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
+  // Oturumun sunucuda tamamlanması için sayfa sonuna kadar okunur
+  await page.text();
+
   const res = await fetch(BETMONITOR_PROPS_URL, {
     method: "POST",
-    headers: { ...HEADERS, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { ...HEADERS, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookie },
     body: `rid=${rid}`,
   });
   if (!res.ok) throw new Error(`Failed to fetch props for ${rid}: ${res.status}`);

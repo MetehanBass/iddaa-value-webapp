@@ -58,7 +58,10 @@ export default function LeaguePage() {
     setLoading(true);
     setError(false);
     fetch(`/api/matches/${slug}`)
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error(`Request failed: ${r.status}`);
+        return r.json();
+      })
       .then(data => {
         setLeague(data.league);
         setMatches(data.matches || []);
